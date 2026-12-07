@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block titulo %}Produtos{% endblock %}
+{% block conteudo %}
+<h1>Cadastro de Produto</h1>
+<p class="sub"><a href="{{ url_for('principal') }}">← Voltar à tela principal</a></p>
+
+<div class="grade">
+  <form class="painel" id="form-produto" method="post" action="{{ url_for('salvar_produto') }}" novalidate>
+    <h2>{{ 'Editar produto' if editar else 'Novo produto' }}</h2>
+    {% if editar %}<input type="hidden" name="id_produto" value="{{ editar.id_produto }}">{% endif %}
+
+    <label for="nome">Nome *</label>
+    <input id="nome" name="nome" maxlength="100" value="{{ editar.nome if editar }}">
+
+    <label for="categoria">Categoria *</label>
+    <input id="categoria" name="categoria" maxlength="50" list="categorias" value="{{ editar.categoria if editar }}">
+    <datalist id="categorias">
+      <option>Martelo</option><option>Chave de Fenda</option><option>Alicate</option>
+      <option>Chave Inglesa</option><option>Serrote</option>
+    </datalist>
+
+    <label for="material">Material *</label>
+    <input id="material" name="material" maxlength="100" value="{{ editar.material if editar }}">
+
+    <div class="linha">
+      <div>
+        <label for="tamanho">Tamanho</label>
+        <input id="tamanho" name="tamanho" maxlength="30" value="{{ editar.tamanho if editar and editar.tamanho }}">
+      </div>
+      <div>
+        <label for="peso_gramas">Peso (g)</label>
+        <input id="peso_gramas" name="peso_gramas" inputmode="decimal" value="{{ editar.peso_gramas if editar and editar.peso_gramas }}">
+      </div>
+    </div>
+
+    <div class="linha">
+      <div>
+        <label for="estoque_atual">Estoque inicial *</label>
+        {% if editar %}
+          <input id="estoque_atual" value="{{ editar.estoque_atual }}" disabled title="Altere pela Gestão de Estoque">
+        {% else %}
+          <input id="estoque_atual" name="estoque_atual" inputmode="numeric" value="0">
+        {% endif %}
+      </div>
+      <div>
+        <label for="estoque_minimo">Estoque mínimo *</label>
+        <input id="estoque_minimo" name="estoque_minimo" inputmode="numeric" value="{{ editar.estoque_minimo if editar else 0 }}">
+      </div>
+    </div>
+
+    <label for="descricao">Descrição</label>
+    <textarea id="descricao" name="descricao" rows="2" maxlength="255">{{ editar.descricao if editar and editar.descricao }}</textarea>
+
+    <div class="acoes-form">
+      <button class="btn" type="submit">{{ 'Salvar alterações' if editar else 'Cadastrar' }}</button>
+      {% if editar %}<a class="btn secundario" href="{{ url_for('produtos') }}">Cancelar</a>{% endif %}
+    </div>
+  </form>
+
+  <section class="painel">
+    <h2>Produtos cadastrados</h2>
+    <form class="busca" method="get" action="{{ url_for('produtos') }}">
+      <input name="busca" value="{{ busca }}" placeholder="Buscar por nome, categoria ou material">
+      <button class="btn" type="submit">Buscar</button>
+      {% if busca %}<a class="btn secundario" href="{{ url_for('produtos') }}">Limpar</a>{% endif %}
+    </form>
+
+    <div class="tabela-wrap">
+      <table>
+        <thead>
+          <tr><th>Nome</th><th>Categoria</th><th>Material</th><th>Tamanho</th><th>Peso (g)</th><th>Estoque</th><th>Mínimo</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for p in produtos %}
+          <tr class="{{ 'baixo' if p.estoque_atual < p.estoque_minimo }}">
+            <td>{{ p.nome }}</td>
+            <td>{{ p.categoria }}</td>
+            <td>{{ p.material }}</td>
+            <td>{{ p.tamanho or '—' }}</td>
+            <td class="num">{{ p.peso_gramas or '—' }}</td>
+            <td class="num">{{ p.estoque_atual }}</td>
+            <td class="num">{{ p.estoque_minimo }}</td>
+            <td>
+              <a class="btn secundario pequeno" href="{{ url_for('produtos', editar=p.id_produto) }}">Editar</a>
+              <form class="inline" method="post" action="{{ url_for('excluir_produto', id_produto=p.id_produto) }}"
+                    onsubmit="return confirm('Excluir {{ p.nome }}? O histórico de movimentações dele também será apagado.');">
+                <button class="btn perigo pequeno" type="submit">Excluir</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="8">Nenhum produto encontrado.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Validação no navegador: mostra alerta antes de enviar dados inválidos.
+  document.getElementById('form-produto').addEventListener('submit', function (e) {
+    const v = id => (document.getElementById(id)?.value || '').trim();
+    const erros = [];
+    if (v('nome').length < 3) erros.push('Nome deve ter pelo menos 3 caracteres.');
+    if (!v('categoria')) erros.push('Categoria é obrigatória.');
+    if (!v('material')) erros.push('Material é obrigatório.');
+    const peso = v('peso_gramas').replace(',', '.');
+    if (peso && !(Number(peso) > 0)) erros.push('Peso deve ser um número maior que zero.');
+    const inteiro = s => /^\d+$/.test(s);
+    if (document.querySelector('[name=estoque_atual]') && !inteiro(v('estoque_atual')))
+      erros.push('Estoque inicial deve ser um número inteiro ≥ 0.');
+    if (!inteiro(v('estoque_minimo'))) erros.push('Estoque mínimo deve ser um número inteiro ≥ 0.');
+    if (erros.length) { e.preventDefault(); alert(erros.join('\n')); }
+  });
+</script>
+{% endblock %}

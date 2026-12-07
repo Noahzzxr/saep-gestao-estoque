@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Estoque{% endblock %} · SAEP Estoque</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="{{ url_for('principal') }}">SAEP <span>ESTOQUE</span></a>
+    <nav>
+      <span class="usuario">Usuário: <strong>{{ session['nome'] }}</strong></span>
+      <a href="{{ url_for('principal') }}" class="{{ 'ativo' if request.endpoint == 'principal' }}">Início</a>
+      <a href="{{ url_for('produtos') }}" class="{{ 'ativo' if request.endpoint == 'produtos' }}">Produtos</a>
+      <a href="{{ url_for('estoque') }}" class="{{ 'ativo' if request.endpoint == 'estoque' }}">Estoque</a>
+      <a href="{{ url_for('logout') }}">Sair</a>
+    </nav>
+  </header>
+  <main>
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+      {% for categoria, texto in mensagens %}
+        <div class="msg {{ categoria }}">{{ texto }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block conteudo %}{% endblock %}
+  </main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

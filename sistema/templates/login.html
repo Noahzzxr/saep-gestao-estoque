@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login · SAEP Estoque</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="login-pagina">
+    <form class="login-caixa" method="post" action="{{ url_for('login') }}">
+      <h1>Gestão de Estoque</h1>
+      <p class="sub">Almoxarifado · acesso restrito</p>
+
+      {% with mensagens = get_flashed_messages(with_categories=true) %}
+        {% for categoria, texto in mensagens %}
+          <div class="msg {{ categoria }}">{{ texto }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      <label for="login">Usuário</label>
+      <input id="login" name="login" required autofocus autocomplete="username">
+
+      <label for="senha">Senha</label>
+      <input id="senha" name="senha" type="password" required autocomplete="current-password">
+
+      <button class="btn" type="submit">Entrar</button>
+      <p class="dica">Usuário de teste: <b>admin</b> / senha <b>admin123</b></p>
+    </form>
+  </div>
+</body>
+</html>

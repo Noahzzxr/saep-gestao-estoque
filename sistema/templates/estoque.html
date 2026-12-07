@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block titulo %}Estoque{% endblock %}
+{% block conteudo %}
+<h1>Gestão de Estoque</h1>
+<p class="sub"><a href="{{ url_for('principal') }}">← Voltar à tela principal</a></p>
+
+{% if abaixo %}
+<div class="msg alerta">
+  Estoque abaixo do mínimo:
+  {% for p in abaixo %}{{ p.nome }} ({{ p.estoque_atual }}/{{ p.estoque_minimo }}){{ ', ' if not loop.last }}{% endfor %}
+</div>
+{% endif %}
+
+<div class="grade">
+  <form class="painel" id="form-mov" method="post" action="{{ url_for('movimentar') }}">
+    <h2>Registrar movimentação</h2>
+
+    <label for="id_produto">Produto *</label>
+    <select id="id_produto" name="id_produto" required>
+      <option value="">Selecione…</option>
+      {% for p in produtos %}
+      <option value="{{ p.id_produto }}">{{ p.nome }} — estoque {{ p.estoque_atual }}</option>
+      {% endfor %}
+    </select>
+
+    <label for="tipo">Tipo *</label>
+    <select id="tipo" name="tipo" required>
+      <option value="ENTRADA">Entrada</option>
+      <option value="SAIDA">Saída</option>
+    </select>
+
+    <div class="linha">
+      <div>
+        <label for="quantidade">Quantidade *</label>
+        <input id="quantidade" name="quantidade" type="number" min="1" step="1" required>
+      </div>
+      <div>
+        <label for="data_movimentacao">Data *</label>
+        <input id="data_movimentacao" name="data_movimentacao" type="date" value="{{ hoje }}" max="{{ hoje }}" required>
+      </div>
+    </div>
+
+    <label for="observacao">Observação</label>
+    <input id="observacao" name="observacao" maxlength="255">
+
+    <div class="acoes-form"><button class="btn" type="submit">Registrar</button></div>
+  </form>
+
+  <section class="painel">
+    <h2>Produtos (ordem alfabética)</h2>
+    <div class="tabela-wrap">
+      <table>
+        <thead><tr><th>Produto</th><th>Categoria</th><th>Estoque</th><th>Mínimo</th><th>Situação</th></tr></thead>
+        <tbody>
+          {% for p in produtos %}
+          <tr class="{{ 'baixo' if p.estoque_atual < p.estoque_minimo }}">
+            <td>{{ p.nome }}</td>
+            <td>{{ p.categoria }}</td>
+            <td class="num">{{ p.estoque_atual }}</td>
+            <td class="num">{{ p.estoque_minimo }}</td>
+            <td>{% if p.estoque_atual < p.estoque_minimo %}<span class="etiqueta baixo">Abaixo do mínimo</span>{% else %}OK{% endif %}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5">Nenhum produto cadastrado.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<section class="painel">
+  <h2>Histórico de movimentações</h2>
+  <div class="tabela-wrap">
+    <table>
+      <thead><tr><th>Data</th><th>Produto</th><th>Tipo</th><th>Qtd.</th><th>Responsável</th><th>Observação</th></tr></thead>
+      <tbody>
+        {% for m in historico %}
+        <tr>
+          <td>{{ m.data_movimentacao.strftime('%d/%m/%Y') }}</td>
+          <td>{{ m.produto }}</td>
+          <td><span class="etiqueta {{ m.tipo|lower }}">{{ 'Entrada' if m.tipo == 'ENTRADA' else 'Saída' }}</span></td>
+          <td class="num">{{ m.quantidade }}</td>
+          <td>{{ m.responsavel }}</td>
+          <td>{{ m.observacao or '—' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6">Nenhuma movimentação registrada.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Alerta automático ao abrir a tela quando há produtos abaixo do mínimo.
+  const abaixo = {{ abaixo | map(attribute='nome') | list | tojson }};
+  if (abaixo.length) {
+    window.addEventListener('load', () =>
+      setTimeout(() => alert('ATENÇÃO: estoque abaixo do mínimo\n\n- ' + abaixo.join('\n- ')), 150));
+  }
+</script>
+{% endblock %}

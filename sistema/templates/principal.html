@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}Início{% endblock %}
+{% block conteudo %}
+<h1>Olá, {{ session['nome'] }}</h1>
+<p class="sub">Escolha uma área para trabalhar.</p>
+
+<div class="numeros">
+  <div class="numero"><b>{{ resumo.total }}</b>produtos cadastrados</div>
+  <div class="numero {{ 'ruim' if resumo.abaixo|int > 0 }}"><b>{{ resumo.abaixo|int }}</b>abaixo do estoque mínimo</div>
+</div>
+
+<div class="cartoes">
+  <a class="cartao" href="{{ url_for('produtos') }}">
+    <h2>Cadastro de Produto</h2>
+    <p>Cadastrar, buscar, editar e excluir ferramentas.</p>
+  </a>
+  <a class="cartao" href="{{ url_for('estoque') }}">
+    <h2>Gestão de Estoque</h2>
+    <p>Registrar entradas e saídas e ver o histórico.</p>
+  </a>
+</div>
+{% endblock %}
